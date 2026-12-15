@@ -450,7 +450,7 @@
     </div>
     <p class="hint" id="celebrationHint">Let the birthday magic begin… 🎀</p>
     <!-- FIRST PAGE SONG SLOT: add your music path in the frontPageSong variable below. -->
-    <audio id="frontPageAudio" controls preload="none" style="display:none; width:min(340px,90%); margin:12px auto;"></audio>
+    <audio id="frontPageAudio" autoplay preload="auto" playsinline style="display:none; width:min(340px,90%); margin:12px auto;"></audio>
     <div class="first-page-guide" aria-hidden="true">
       <span class="guide-text">Your little surprises are waiting below</span>
       <span class="guide-arrow">↓</span>
@@ -575,13 +575,14 @@ function setupOptionalSong(audioElement, songPath) {
 setupOptionalSong(frontPageAudio, frontPageSong);
 setupOptionalSong(letterAudio, letterSong);
 
-// Try to start the front-page song as soon as the website opens.
-// Browsers may block audible autoplay; the first tap/click anywhere on
-// the birthday page retries playback without requiring the audio controls.
+// Start the front-page song on page load. If the browser blocks audible
+// autoplay, retry silently in the background on the visitor's first interaction
+// (no audio controls or separate play button are shown).
 function startFrontPageSong() {
   if (!frontPageSong.trim() || !birthdayPage.classList.contains("active")) return;
+  if (!frontPageAudio.src) frontPageAudio.src = frontPageSong;
   frontPageAudio.play().catch(() => {
-    // Autoplay can be blocked by browser settings until the visitor interacts.
+    // Browsers may block sound until the visitor interacts with the page.
   });
 }
 
